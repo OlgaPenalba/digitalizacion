@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio Digital: Representación de Datos</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter y JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        sign: { light: '#FFE4E6', DEFAULT: '#E11D48', dark: '#BE123C' },
+                        exp: { light: '#DBEAFE', DEFAULT: '#2563EB', dark: '#1D4ED8' },
+                        mant: { light: '#D1FAE5', DEFAULT: '#059669', dark: '#047857' },
+                        data: { light: '#E0E7FF', DEFAULT: '#4F46E5', dark: '#4338CA' },
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F8FAFC;
+            background-image: radial-gradient(#CBD5E1 0.75px, transparent 0.75px);
+            background-size: 20px 20px;
+        }
+        .bit-btn {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+        }
+        .bit-btn:active {
+            transform: scale(0.92);
+        }
+        .tab-active {
+            background-color: #0F172A;
+            color: #FFFFFF;
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.15);
+        }
+        /* Scrollbar limpio para contenedores de bits */
+        .custom-scroll::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #F1F5F9;
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+        /* Transición suave para paneles */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header / Barra de navegación superior -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-mono font-bold text-lg shadow-sm">
+                        01
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                            Representación de Datos
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-500 font-medium">
+                            1º Ingeniería Matemática · Asignatura de Computación
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Navegación por pestañas -->
+                <nav class="flex flex-wrap gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200" aria-label="Módulos">
+                    <button onclick="switchTab('intro')" id="tab-intro" class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        Introducción
+                    </button>
+                    <button onclick="switchTab('c2')" id="tab-c2" class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        1. Enteros (C2)
+                    </button>
+                    <button onclick="switchTab('ieee')" id="tab-ieee" class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        2. IEEE 754
+                    </button>
+                    <button onclick="switchTab('ascii')" id="tab-ascii" class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        3. ASCII
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ==================== MÓDULO 0: INTRODUCCIÓN ==================== -->
+        <section id="panel-intro" class="fade-in space-y-8">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 mb-4">
+                    <span class="w-2 h-2 rounded-full bg-indigo-600"></span> Laboratorio Interactivo
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
+                    Todo en el ordenador son <span class="font-mono text-indigo-600">0</span>s y <span class="font-mono text-indigo-600">1</span>s
+                </h2>
+                <p class="text-base sm:text-lg text-slate-600 max-w-3xl leading-relaxed">
+                    A nivel físico, un procesador solo distingue dos niveles de tensión eléctrica (bits). 
+                    Una misma secuencia de bits como <code class="font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-900 font-semibold border border-slate-200">01000001</code> 
+                    puede representar el número entero <strong>65</strong>, una parte de un número real, o la letra <strong>'A'</strong>. 
+                    Todo depende del <em>convenio de interpretación</em> que utilicemos.
+                </p>
+
+                <!-- Leyenda de colores del laboratorio -->
+                <div class="mt-8 pt-6 border-t border-slate-100">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Código de colores del cuaderno</p>
+                    <div class="flex flex-wrap gap-3 text-sm font-medium">
+                        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-sign-light text-sign-dark border border-rose-200">
+                            <span class="w-3 h-3 rounded-sm bg-sign"></span> Bit de Signo (s)
+                        </span>
+                        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-exp-light text-exp-dark border border-blue-200">
+                            <span class="w-3 h-3 rounded-sm bg-exp"></span> Exponente (e)
+                        </span>
+                        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-mant-light text-mant-dark border border-emerald-200">
+                            <span class="w-3 h-3 rounded-sm bg-mant"></span> Mantisa / Fracción (m)
+                        </span>
+                        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-data-light text-data-dark border border-indigo-200">
+                            <span class="w-3 h-3 rounded-sm bg-data"></span> Bits de Datos / Magnitud
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjetas de acceso rápido a los 3 módulos -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <button onclick="switchTab('c2')" class="text-left group bg-white rounded-2xl border border-slate-200 hover:border-indigo-400 shadow-sm hover:shadow-md transition-all p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-data-light text-data font-mono font-bold text-lg flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+                            -2ⁿ
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">1. Enteros y Complemento a 2</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Descubre por qué se usa la aritmética modular en lugar de signo-magnitud, experimenta con el peso negativo del bit más significativo y observa el <em>overflow</em> en una rueda de 4 bits.
+                        </p>
+                    </div>
+                    <span class="mt-6 inline-flex items-center text-sm font-bold text-data group-hover:translate-x-1 transition-transform">
+                        Abrir simulador →
+                    </span>
+                </button>
+
+                <button onclick="switchTab('ieee')" class="text-left group bg-white rounded-2xl border border-slate-200 hover:border-blue-400 shadow-sm hover:shadow-md transition-all p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-exp-light text-exp font-mono font-bold text-lg flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+                            1.m
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">2. Coma Flotante (IEEE 754)</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Manipula los 32 bits de precisión simple. Comprende el sesgo 127, el bit implícito, los casos especiales (Inf, NaN) y por qué <code class="font-mono text-xs bg-slate-100 px-1 rounded">0.1 + 0.2 ≠ 0.3</code>.
+                        </p>
+                    </div>
+                    <span class="mt-6 inline-flex items-center text-sm font-bold text-exp group-hover:translate-x-1 transition-transform">
+                        Abrir conversor →
+                    </span>
+                </button>
+
+                <button onclick="switchTab('ascii')" class="text-left group bg-white rounded-2xl border border-slate-200 hover:border-emerald-400 shadow-sm hover:shadow-md transition-all p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-mant-light text-mant font-mono font-bold text-lg flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+                            'A'
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">3. Caracteres y ASCII</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Codifica texto en vivo, explora la tabla interactiva de 7 bits y descubre el truco de diseño del bit 5 (peso 32) que separa mayúsculas de minúsculas.
+                        </p>
+                    </div>
+                    <span class="mt-6 inline-flex items-center text-sm font-bold text-mant group-hover:translate-x-1 transition-transform">
+                        Explorar tabla →
+                    </span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== MÓDULO 1: COMPLEMENTO A 2 ==================== -->
+        <section id="panel-c2" class="hidden fade-in space-y-6">
+            <!-- Explicación teórica compacta -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900">Números Enteros y Complemento a 2 (C2)</h2>
+                        <p class="text-sm text-slate-500 mt-1">Aritmética modular en base 2 con ancho fijo de <em>n</em> bits.</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200 self-start">
+                        <span class="text-xs font-bold text-slate-500 pl-2 pr-1">Ancho:</span>
+                        <button onclick="setC2Width(4)" id="btn-w4" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-sm">4 bits</button>
+                        <button onclick="setC2Width(8)" id="btn-w8" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">8 bits</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-600 bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                    <div>
+                        <h4 class="font-bold text-slate-900 mb-1">¿Por qué no usar Signo-Magnitud o C1?</h4>
+                        <p>Ambos desperdician una combinación teniendo <strong>dos ceros</strong> (<code class="font-mono">+0</code> y <code class="font-mono">-0</code>), lo que complica las comparaciones lógicas en el hardware.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-900 mb-1">¿Por qué triunfa el Complemento a 2?</h4>
+                        <p>Tiene un <strong>único cero</strong> y permite restar sumando el opuesto (<code class="font-mono">A - B = A + (-B)</code>). ¡La CPU solo necesita un circuito sumador!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Columna Izquierda: Simulador de Bits e Interpretaciones -->
+                <div class="lg:col-span-7 space-y-6">
+                    <!-- Panel de control de bits -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+                            <label class="text-sm font-bold text-slate-700 flex items-center gap-2">
+                                Entrada decimal (C2):
+                                <input type="number" id="c2-decimal-input" class="w-24 font-mono font-bold text-center px-3 py-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" value="-3">
+                            </label>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="c2AddOne()" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg transition-colors">+1 (Módulo)</button>
+                                <button onclick="c2SubOne()" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold rounded-lg transition-colors">-1</button>
+                                <button onclick="c2InvertAll()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold rounded-lg transition-colors">Invertir (C1)</button>
+                            </div>
+                        </div>
+
+                        <!-- Casillas de bits interactivas -->
+                        <div id="c2-bits-container" class="flex flex-wrap justify-center gap-2 sm:gap-3 py-4"></div>
+
+                        <p class="text-center text-xs text-slate-400 mt-2">Haz clic en cualquier bit para cambiarlo entre <code class="font-mono">0</code> y <code class="font-mono">1</code>.</p>
+                    </div>
+
+                    <!-- Tarjetas de interpretación simultánea -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Binario Sin Signo</span>
+                            <div id="c2-val-unsigned" class="text-3xl font-mono font-extrabold text-data mt-1">13</div>
+                            <p id="c2-range-unsigned" class="text-[11px] text-slate-500 mt-1 font-mono">Rango: [0, 15]</p>
+                        </div>
+
+                        <div id="card-sm" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm transition-colors">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Signo-Magnitud</span>
+                            <div id="c2-val-sm" class="text-3xl font-mono font-extrabold text-sign mt-1">-5</div>
+                            <p id="c2-note-sm" class="text-[11px] text-slate-500 mt-1 font-mono">MSB = signo</p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border-2 border-indigo-500 p-4 shadow-sm bg-indigo-50/30">
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Complemento a 2</span>
+                            <div id="c2-val-twos" class="text-3xl font-mono font-extrabold text-slate-900 mt-1">-3</div>
+                            <p id="c2-range-twos" class="text-[11px] text-indigo-700/80 mt-1 font-mono">Rango: [-8, 7]</p>
+                        </div>
+                    </div>
+
+                    <!-- Fórmula expandida y Paso a Paso para el opuesto -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900 mb-1">1. Conversión Binario → Decimal (Fórmula con MSB negativo)</h3>
+                            <p class="text-xs text-slate-600 mb-3 leading-relaxed">
+                                Para pasar de binario en complemento a 2 a decimal se aplica la fórmula posicional habitual, pero con el <strong>bit más significativo (MSB) con peso negativo</strong>:
+                                <span class="font-mono font-semibold text-slate-900 bg-slate-100 px-1.5 py-0.5 rounded inline-block mt-1">−b<sub>n−1</sub>·2<sup>n−1</sup> + ∑ b<sub>i</sub>·2<sup>i</sup></span>
+                            </p>
+                            <div id="c2-formula-box" class="font-mono text-sm bg-slate-900 text-slate-100 p-4 rounded-xl overflow-x-auto custom-scroll leading-relaxed">
+                                <!-- Se rellena con JS -->
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100">
+                            <h3 class="text-sm font-bold text-slate-900 mb-2">2. Conversión Decimal → Binario (C2)</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600 leading-relaxed">
+                                <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3">
+                                    <div class="font-bold text-emerald-900 mb-1">Positivos y cero (0 a +2<sup>n−1</sup>−1)</div>
+                                    <p>Se representan directamente como su <strong>número binario natural</strong>, empezando siempre por <code class="font-mono font-bold text-emerald-800">0</code> en el bit de signo (MSB).</p>
+                                </div>
+                                <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-3">
+                                    <div class="font-bold text-rose-900 mb-1">Negativos (−2<sup>n−1</sup> a −1)</div>
+                                    <p>Se obtienen aplicando la <strong>función complemento a 2 al correspondiente valor positivo</strong> (ej.: para <code class="font-mono font-bold">-5</code>, escribe <code class="font-mono font-bold">+5</code> en binario natural y aplícale C2).</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <h3 class="text-sm font-bold text-slate-900">3. El Complemento a 2 como función de opuesto: C2(x) = −x</h3>
+                                <button onclick="c2ApplyOpposite()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition-colors shadow-sm">
+                                    Aplicar función C2 (opuesto)
+                                </button>
+                            </div>
+                            <p class="text-xs text-slate-600 mb-3 leading-relaxed">
+                                El complemento a 2 es una <strong>función involutiva</strong> que calcula el opuesto de un número: se puede aplicar <strong>tanto a positivos como a negativos</strong> (<code class="font-mono">C2(+x) = −x</code> y <code class="font-mono">C2(−x) = +x</code>). Pulsa el botón de arriba varias veces para comprobar cómo alterna entre ambos signos (salvo en el extremo <code class="font-mono">−2<sup>n−1</sup></code>, donde el opuesto positivo no cabe y produce <em>overflow</em>).
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono">
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                    <div class="text-slate-400 font-sans font-bold mb-1">Original (<span id="opp-orig-dec">-3</span>)</div>
+                                    <div id="opp-orig-bin" class="text-base font-bold text-slate-900">1101</div>
+                                </div>
+                                <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-200">
+                                    <div class="text-indigo-600 font-sans font-bold mb-1">1. Invertir bits (C1)</div>
+                                    <div id="opp-c1-bin" class="text-base font-bold text-indigo-900">0010</div>
+                                </div>
+                                <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+                                    <div class="text-emerald-700 font-sans font-bold mb-1">2. Sumar 1 (<span id="opp-res-dec">+3</span>)</div>
+                                    <div id="opp-c2-bin" class="text-base font-bold text-emerald-900">0011</div>
+                                </div>
+                            </div>
+
+                            <!-- Método mecánico (atajo de clase) -->
+                            <div class="mt-4 bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <h4 class="text-xs font-bold text-slate-900">Método mecánico (atajo rápido de clase)</h4>
+                                    <div class="flex items-center gap-2 text-[10px] font-bold">
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200">
+                                            <span class="w-2 h-2 rounded-sm bg-indigo-600"></span> Se invierten
+                                        </span>
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                            <span class="w-2 h-2 rounded-sm bg-emerald-600"></span> Se copian igual
+                                        </span>
+                                    </div>
+                                </div>
+                                <p class="text-[11px] text-slate-600 leading-relaxed">
+                                    Empezamos por la <strong>derecha</strong> y, <strong>hasta el primer <code class="font-mono font-bold">1</code> (incluido)</strong>, los bits del resultado son los mismos que los del dato de partida. A partir de ahí hacia la izquierda, <strong>los bits se invierten</strong> (<code class="font-mono">0 → 1</code> y <code class="font-mono">1 → 0</code>).
+                                </p>
+                                <div id="c2-mech-container" class="flex flex-col gap-2 font-mono text-sm">
+                                    <!-- Se rellena dinámicamente con JS -->
+                                </div>
+                                <p id="c2-mech-note" class="text-[11px] text-slate-500 italic"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bloque 4: ¿Por qué funciona el complemento? (Principio del complemento a la base) -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900 mb-1">4. ¿Por qué funciona el complemento? (Principio del complemento a la base)</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Al sumar un número <code class="font-mono font-bold">x</code> y su complemento no se obtiene realmente cero, sino la <strong>base elevada al número de dígitos</strong> (<code class="font-mono font-bold">b<sup>n</sup></code>). En binario de <code class="font-mono">n</code> bits (<code class="font-mono">b = 2</code>), se obtiene <code class="font-mono font-bold">2<sup>n</sup></code>. Como la representación limita el tamaño a <code class="font-mono">n</code> dígitos, el dígito de acarreo más a la izquierda <strong>se descarta</strong> y parece que se obtiene cero: <code class="font-mono font-bold text-indigo-700">x + C2(x) = 2<sup>n</sup> ≡ 0 (mód 2<sup>n</sup>)</code>.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Ejemplo en base 10 -->
+                            <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-4 space-y-2">
+                                <div class="text-xs font-bold text-amber-900">Ejemplo en base 10 (3 dígitos, 10³ = 1000)</div>
+                                <p class="text-[11px] text-amber-900/80 leading-relaxed">
+                                    El complemento a la base de <code class="font-mono font-bold">245</code> es <code class="font-mono font-bold">755</code> porque al sumarlos obtenemos <code class="font-mono font-bold">1000</code>:
+                                </p>
+                                <div class="bg-white border border-amber-200/80 rounded-lg p-3 font-mono text-sm text-right w-fit ml-auto sm:mx-auto leading-snug">
+                                    <div class="text-slate-700">&nbsp;&nbsp;245</div>
+                                    <div class="text-slate-700 border-b border-slate-300 pb-1">+ 755</div>
+                                    <div class="pt-1 font-bold">
+                                        <span class="inline-block bg-rose-100 text-rose-700 border border-rose-300 px-1 rounded mr-0.5 line-through" title="Dígito descartado por límite de 3 dígitos">1</span><span class="text-emerald-700">000</span>
+                                    </div>
+                                </div>
+                                <p class="text-[10px] text-amber-800 text-center">Al caber solo 3 dígitos, el <strong>1</strong> se descarta y queda <strong>000</strong>.</p>
+                            </div>
+
+                            <!-- Ejemplo dinámico en binario -->
+                            <div class="bg-indigo-50/50 border border-indigo-200 rounded-xl p-4 space-y-2">
+                                <div class="text-xs font-bold text-indigo-900">
+                                    Ejemplo en vivo en binario (<span id="comp-base-width">4</span> bits, 2<sup id="comp-base-exp">4</sup> = <span id="comp-base-mod">16</span>)
+                                </div>
+                                <p class="text-[11px] text-indigo-900/80 leading-relaxed">
+                                    Sumando tu número actual (<strong id="comp-base-x-dec">-3</strong>) y su complemento (<strong id="comp-base-opp-dec">+3</strong>):
+                                </p>
+                                <div id="comp-base-sum-box" class="bg-white border border-indigo-200/80 rounded-lg p-3 font-mono text-sm text-right w-fit ml-auto sm:mx-auto leading-snug">
+                                    <!-- Generado dinámicamente -->
+                                </div>
+                                <p id="comp-base-note" class="text-[10px] text-indigo-800 text-center"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Rueda Modular 4 bits -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col items-center">
+                        <div class="w-full mb-3 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-lg font-bold text-slate-900">Rueda Modular (4 bits)</h3>
+                                <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                    Rango: -8 a +7
+                                </span>
+                            </div>
+                            <div class="text-xs text-slate-600 bg-rose-50/70 border border-rose-200/80 rounded-xl p-3 space-y-1.5 leading-relaxed">
+                                <p>
+                                    En <strong>4 bits (C2)</strong> solo podemos representar números de <code class="font-mono font-bold text-rose-700">-8</code> a <code class="font-mono font-bold text-emerald-700">+7</code>. Al cruzar la frontera inferior ocurre <strong>overflow (desbordamiento)</strong>:
+                                </p>
+                                <ul class="list-disc pl-4 space-y-1 text-[11px]">
+                                    <li>
+                                        Al sumar <code class="font-mono font-bold">+1</code> a <code class="font-mono font-bold text-emerald-700">+7 (0111)</code> deberíamos obtener <strong>+8</strong>, pero hay <strong>overflow</strong> y se salta a <code class="font-mono font-bold text-rose-700">-8 (1000)</code>.
+                                    </li>
+                                    <li>
+                                        Al restar <code class="font-mono font-bold">-1</code> a <code class="font-mono font-bold text-rose-700">-8 (1000)</code> deberíamos obtener <strong>-9</strong>, pero también hay <strong>overflow</strong> y se salta a <code class="font-mono font-bold text-emerald-700">+7 (0111)</code>.
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div id="modular-wheel-container" class="w-full max-w-[360px] aspect-square flex items-center justify-center my-1">
+                            <!-- SVG generado dinámicamente -->
+                        </div>
+                        <!-- Controles rápidos +1 / -1 en la rueda -->
+                        <div class="flex items-center justify-center gap-3 mt-2 w-full">
+                            <button onclick="c2SubOne()" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-xl transition-colors flex items-center gap-1">
+                                ↺ -1 <span class="hidden sm:inline font-normal opacity-80">(antihorario)</span>
+                            </button>
+                            <button onclick="c2AddOne()" class="px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-xl transition-colors flex items-center gap-1">
+                                +1 ↻ <span class="hidden sm:inline font-normal opacity-80">(horario)</span>
+                            </button>
+                        </div>
+                        <!-- Aviso dinámico de overflow -->
+                        <div id="c2-overflow-alert" class="hidden w-full mt-3 text-xs font-medium bg-rose-600 text-white rounded-xl p-3 shadow-sm text-center transition-all">
+                            <!-- Mensaje dinámico -->
+                        </div>
+                        <div id="wheel-8bit-note" class="hidden w-full text-center text-xs bg-amber-50 text-amber-800 border border-amber-200 rounded-xl p-3 mt-2">
+                            Estás en modo <strong>8 bits</strong>. La rueda muestra los 4 bits menos significativos como referencia modular.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zona interactiva de práctica (Ejercicios C2 de 4 bits) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">Practica con varios casos (4 bits en C2)</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Elige un modo de ejercicio para comprobar paso a paso las conversiones y la función opuesto.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 self-start">
+                        <button onclick="setPracticeMode('bin2dec')" id="pm-bin2dec" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-sm">Binario → Decimal</button>
+                        <button onclick="setPracticeMode('dec2bin')" id="pm-dec2bin" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">Decimal → Binario</button>
+                        <button onclick="setPracticeMode('opp')" id="pm-opp" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">Opuesto C2(x)</button>
+                    </div>
+                </div>
+
+                <!-- Contenedor del ejercicio activo -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div id="practice-prompt" class="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <!-- Contenido dinámico del enunciado -->
+                        </div>
+
+                        <div id="practice-input-area" class="flex flex-wrap items-center gap-3">
+                            <!-- Controles dinámicos de respuesta -->
+                        </div>
+
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="checkPracticeAnswer()" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition-colors shadow-sm">
+                                Comprobar
+                            </button>
+                            <button onclick="newPracticeCase()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors border border-slate-200">
+                                Siguiente caso →
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5">
+                        <div id="practice-feedback" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-600 leading-relaxed min-h-[116px] flex flex-col justify-center">
+                            Selecciona una respuesta y pulsa <strong>Comprobar</strong> para ver la explicación paso a paso.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MÓDULO 2: IEEE 754 ==================== -->
+        <section id="panel-ieee" class="hidden fade-in space-y-6">
+            <!-- Cabecera y teoría -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900">Coma Flotante: Estándar IEEE 754 (32 bits)</h2>
+                        <p class="text-sm text-slate-500 mt-1">Precisión simple (<code>float</code>): 1 bit de signo, 8 bits de exponente (sesgo 127) y 23 bits de mantisa.</p>
+                    </div>
+                    <div class="bg-slate-900 text-white px-4 py-2.5 rounded-xl font-mono text-sm sm:text-base font-bold self-start">
+                        (-1)<sup class="text-rose-400">s</sup> × (1.<span class="text-emerald-400">m</span>) × 2<sup class="text-blue-400">e - 127</sup>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de entrada y botones rápidos -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                <div class="flex flex-col md:flex-row gap-4 md:items-end">
+                    <div class="flex-1">
+                        <label for="ieee-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                            Introduce un número decimal (ej. -13.25, 0.1, 3.14159):
+                        </label>
+                        <div class="flex gap-2">
+                            <input type="text" id="ieee-input" value="-13.25" class="flex-1 font-mono text-lg font-bold px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                            <button onclick="applyIEEEInput()" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm rounded-xl transition-colors">
+                                Convertir
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visualizador interactivo de los 32 bits -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 overflow-x-auto custom-scroll">
+                <div class="flex items-center justify-between mb-4 min-w-[780px]">
+                    <div class="flex gap-4 text-xs font-bold">
+                        <span class="text-sign">■ Signo (Bit 31)</span>
+                        <span class="text-exp">■ Exponente (Bits 30–23)</span>
+                        <span class="text-mant">■ Mantisa (Bits 22–0)</span>
+                    </div>
+                </div>
+
+                <!-- Contenedor de 32 bits -->
+                <div id="ieee-bits-container" class="flex gap-3 min-w-[780px] pb-2">
+                    <!-- Rellenado dinámicamente -->
+                </div>
+                <p class="text-xs text-slate-400 mt-2">Haz clic en cualquiera de los 32 bits para alterarlo y ver cómo cambia el número real al instante.</p>
+            </div>
+
+            <!-- Desglose Matemático y Error de Representación -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- Signo -->
+                <div class="bg-white rounded-2xl border-l-4 border-sign border-t border-r border-b border-slate-200 p-5 shadow-sm">
+                    <span class="text-xs font-bold uppercase text-sign">1. Bit de Signo (s)</span>
+                    <div id="ieee-sign-detail" class="text-2xl font-mono font-extrabold text-slate-900 mt-1">1 → (-)</div>
+                    <p id="ieee-sign-calc" class="text-xs text-slate-500 mt-2 font-mono">(-1)^1 = -1</p>
+                </div>
+
+                <!-- Exponente -->
+                <div class="bg-white rounded-2xl border-l-4 border-exp border-t border-r border-b border-slate-200 p-5 shadow-sm">
+                    <span class="text-xs font-bold uppercase text-exp">2. Exponente (e) con sesgo 127</span>
+                    <div id="ieee-exp-detail" class="text-2xl font-mono font-extrabold text-slate-900 mt-1">130 - 127 = 3</div>
+                    <p id="ieee-exp-calc" class="text-xs text-slate-500 mt-2 font-mono">Factor: 2^3 = 8</p>
+                </div>
+
+                <!-- Mantisa -->
+                <div class="bg-white rounded-2xl border-l-4 border-mant border-t border-r border-b border-slate-200 p-5 shadow-sm">
+                    <span class="text-xs font-bold uppercase text-mant">3. Mantisa (m) + bit implícito</span>
+                    <div id="ieee-mant-detail" class="text-2xl font-mono font-extrabold text-slate-900 mt-1">1.65625</div>
+                    <p id="ieee-mant-calc" class="text-xs text-slate-500 mt-2 font-mono">1 + 0.65625 (normalizado)</p>
+                </div>
+            </div>
+
+            <!-- Resultado y análisis del error -->
+            <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-sm">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Tipo de representación</span>
+                        <div id="ieee-type-badge" class="inline-block ml-2 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                            Número Normalizado
+                        </div>
+                        <div id="ieee-reconstructed" class="font-mono text-lg sm:text-xl font-bold mt-3 text-slate-100 break-all">
+                            (-1) × 1.65625 × 2³ = -13.25
+                        </div>
+                    </div>
+                    <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 space-y-2 text-xs sm:text-sm font-mono">
+                        <div class="flex justify-between gap-2">
+                            <span class="text-slate-400 font-sans">Valor exacto en IEEE 754 (32 bits):</span>
+                            <span id="ieee-exact-stored" class="text-emerald-400 font-bold text-right">-13.25</span>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <span class="text-slate-400 font-sans">Error de redondeo |x - x̂|:</span>
+                            <span id="ieee-error" class="text-amber-400 font-bold text-right">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MÓDULO 3: ASCII ==================== -->
+        <section id="panel-ascii" class="hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                <h2 class="text-2xl font-extrabold text-slate-900">Representación de Caracteres: ASCII</h2>
+                <p class="text-sm text-slate-600 mt-1 max-w-4xl">
+                    El estándar <strong>ASCII</strong> original utiliza <strong>7 bits</strong> (128 símbolos: del 0 al 127). 
+                    Los valores <strong>0–31</strong> y <strong>127</strong> son caracteres de control (no imprimibles). 
+                    Al almacenarse en memoria en bytes de <strong>8 bits</strong>, el bit más significativo (MSB) es 0 en ASCII estándar; el resto de valores (128–255) se reservó para extensiones y el estándar actual <strong>UTF-8</strong>.
+                </p>
+            </div>
+
+            <!-- Codificador en vivo -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <label for="ascii-text-input" class="text-sm font-bold text-slate-800">
+                        Codificador de texto en vivo:
+                    </label>
+                    <span class="text-xs bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full font-medium">
+                        Truco ASCII: el <strong>bit 5 (peso 32)</strong> cambia mayúsculas ↔ minúsculas
+                    </span>
+                </div>
+                <input type="text" id="ascii-text-input" maxlength="16" value="Hola 1!" placeholder="Escribe una palabra corta..." class="w-full font-mono text-lg font-bold px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+
+                <!-- Tarjetas de caracteres codificados -->
+                <div id="ascii-cards-container" class="flex flex-wrap gap-3 pt-2">
+                    <!-- Generado dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Tabla ASCII interactiva (0-127) + Inspector -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Inspector de carácter seleccionado -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sticky top-24">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Inspector de carácter</span>
+                        <div class="flex items-center gap-4 my-4">
+                            <div id="ascii-insp-char" class="w-20 h-20 rounded-2xl bg-slate-900 text-white font-mono text-4xl font-extrabold flex items-center justify-center shadow-sm">
+                                A
+                            </div>
+                            <div>
+                                <div id="ascii-insp-name" class="text-lg font-bold text-slate-900">Letra 'A'</div>
+                                <span id="ascii-insp-cat" class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Mayúscula</span>
+                            </div>
+                        </div>
+
+                        <!-- Bases numéricas -->
+                        <div class="grid grid-cols-3 gap-2 text-center font-mono mb-5">
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                                <div class="text-[10px] font-sans font-bold text-slate-400 uppercase">Decimal</div>
+                                <div id="ascii-insp-dec" class="text-lg font-bold text-slate-900">65</div>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                                <div class="text-[10px] font-sans font-bold text-slate-400 uppercase">Hex</div>
+                                <div id="ascii-insp-hex" class="text-lg font-bold text-slate-900">0x41</div>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                                <div class="text-[10px] font-sans font-bold text-slate-400 uppercase">Octal</div>
+                                <div id="ascii-insp-oct" class="text-lg font-bold text-slate-900">101</div>
+                            </div>
+                        </div>
+
+                        <!-- 8 Bits interactivos del inspector -->
+                        <div>
+                            <div class="text-xs font-bold text-slate-500 mb-2">Representación en 8 bits (clic para alternar):</div>
+                            <div id="ascii-insp-bits" class="grid grid-cols-8 gap-1">
+                                <!-- Generado dinámicamente -->
+                            </div>
+                            <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2.5 mt-3">
+                                Prueba a hacer clic en el <strong>bit 5 (peso 32)</strong> cuando tengas una letra seleccionada.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla ASCII 0-127 -->
+                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <h3 class="text-lg font-bold text-slate-900">Tabla ASCII Estándar (0–127)</h3>
+                        <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
+                            <button onclick="filterASCII('all')" data-filter="all" class="ascii-filter px-2.5 py-1.5 rounded-lg bg-slate-900 text-white">Todos</button>
+                            <button onclick="filterASCII('control')" data-filter="control" class="ascii-filter px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Control</button>
+                            <button onclick="filterASCII('num')" data-filter="num" class="ascii-filter px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Números</button>
+                            <button onclick="filterASCII('upper')" data-filter="upper" class="ascii-filter px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Mayúsculas</button>
+                            <button onclick="filterASCII('lower')" data-filter="lower" class="ascii-filter px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Minúsculas</button>
+                            <button onclick="filterASCII('sym')" data-filter="sym" class="ascii-filter px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Símbolos</button>
+                        </div>
+                    </div>
+
+                    <div id="ascii-table-grid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2">
+                        <!-- Celdas generadas por JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 bg-white py-5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
+            <span>Laboratorio Interactivo · 1º Ingeniería Matemática (Computación)</span>
+            <span class="font-mono">Complemento a 2 · IEEE 754 · ASCII</span>
+        </div>
+    </footer>
+
+    <!-- ==================== LÓGICA INTERACTIVA ==================== -->
+    <script>
+        /* -------------------- NAVEGACIÓN POR PESTAÑAS -------------------- */
+        const tabs = ['intro', 'c2', 'ieee', 'ascii'];
+
+        function switchTab(activeId) {
+            tabs.forEach(id => {
+                const panel = document.getElementById(`panel-${id}`);
+                const btn = document.getElementById(`tab-${id}`);
+                if (id === activeId) {
+                    panel.classList.remove('hidden');
+                    btn.classList.add('tab-active');
+                    btn.classList.remove('text-slate-600');
+                } else {
+                    panel.classList.add('hidden');
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('text-slate-600');
+                }
+            });
+        }
+
+        /* -------------------- MÓDULO 1: COMPLEMENTO A 2 -------------------- */
+        let c2Width = 4;
+        let c2Bits = [1, 1, 0, 1]; // -3 en 4 bits
+
+        function setC2Width(width) {
+            const currentVal = getC2SignedValue();
+            c2Width = width;
+
+            document.getElementById('btn-w4').className = width === 4
+                ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-sm'
+                : 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
+            document.getElementById('btn-w8').className = width === 8
+                ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-sm'
+                : 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
+
+            // Clamp value to new range
+            const min = -(1 << (width - 1));
+            const max = (1 << (width - 1)) - 1;
+            const clamped = Math.max(min, Math.min(max, currentVal));
+            setC2FromSigned(clamped);
+        }
+
+        function getC2UnsignedValue() {
+            let val = 0;
+            for (let i = 0; i < c2Width; i++) {
+                val = (val << 1) | c2Bits[i];
+            }
+            return val;
+        }
+
+        function getC2SignedValue() {
+            const unsigned = getC2UnsignedValue();
+            const msbWeight = 1 << (c2Width - 1);
+            return c2Bits[0] === 1 ? unsigned - (msbWeight * 2) : unsigned;
+        }
+
+        function setC2FromSigned(num) {
+            const mask = (1 << c2Width) - 1;
+            const wrapped = num & mask;
+            c2Bits = [];
+            for (let i = c2Width - 1; i >= 0; i--) {
+                c2Bits.push((wrapped >> i) & 1);
+            }
+            renderC2();
+        }
+
+        function hideOverflowAlert() {
+            const alertEl = document.getElementById('c2-overflow-alert');
+            if (alertEl) alertEl.classList.add('hidden');
+        }
+
+        function showOverflowAlert(message) {
+            const alertEl = document.getElementById('c2-overflow-alert');
+            if (!alertEl) return;
+            alertEl.innerHTML = message;
+            alertEl.classList.remove('hidden');
+        }
+
+        function toggleC2Bit(index) {
+            c2Bits[index] = c2Bits[index] === 0 ? 1 : 0;
+            hideOverflowAlert();
+            renderC2();
+        }
+
+        function c2AddOne() {
+            const prevSigned = getC2SignedValue();
+            const maxVal = (1 << (c2Width - 1)) - 1;
+            const minVal = -(1 << (c2Width - 1));
+            const unsigned = (getC2UnsignedValue() + 1) & ((1 << c2Width) - 1);
+            setC2FromSigned(unsigned);
+
+            if (prevSigned === maxVal) {
+                showOverflowAlert(`<strong>¡OVERFLOW!</strong> ${maxVal} + 1 debería ser <strong>+${maxVal + 1}</strong>, pero fuera de rango salta a <strong>${minVal}</strong>.`);
+            } else {
+                hideOverflowAlert();
+            }
+        }
+
+        function c2SubOne() {
+            const prevSigned = getC2SignedValue();
+            const maxVal = (1 << (c2Width - 1)) - 1;
+            const minVal = -(1 << (c2Width - 1));
+            const unsigned = (getC2UnsignedValue() - 1) & ((1 << c2Width) - 1);
+            setC2FromSigned(unsigned);
+
+            if (prevSigned === minVal) {
+                showOverflowAlert(`<strong>¡OVERFLOW!</strong> ${minVal} - 1 debería ser <strong>${minVal - 1}</strong>, pero fuera de rango salta a <strong>+${maxVal}</strong>.`);
+            } else {
+                hideOverflowAlert();
+            }
+        }
+
+        function c2InvertAll() {
+            c2Bits = c2Bits.map(b => b === 0 ? 1 : 0);
+            hideOverflowAlert();
+            renderC2();
+        }
+
+        function c2ApplyOpposite() {
+            const prevSigned = getC2SignedValue();
+            const minVal = -(1 << (c2Width - 1));
+            const unsigned = getC2UnsignedValue();
+            const oppUnsigned = ((~unsigned) + 1) & ((1 << c2Width) - 1);
+            setC2FromSigned(oppUnsigned);
+
+            if (prevSigned === minVal) {
+                showOverflowAlert(`<strong>¡OVERFLOW en C2(${minVal})!</strong> El opuesto teórico es <strong>+${Math.abs(minVal)}</strong>, que no cabe en ${c2Width} bits (rango máximo: +${Math.abs(minVal) - 1}). Por eso C2(${minVal}) devuelve de nuevo <strong>${minVal}</strong>.`);
+            } else {
+                hideOverflowAlert();
+            }
+        }
+
+        document.getElementById('c2-decimal-input').addEventListener('input', (e) => {
+            const val = parseInt(e.target.value, 10);
+            if (!isNaN(val)) {
+                hideOverflowAlert();
+                setC2FromSigned(val);
+            }
+        });
+
+        function renderC2() {
+            const container = document.getElementById('c2-bits-container');
+            container.innerHTML = '';
+
+            c2Bits.forEach((bit, idx) => {
+                const power = c2Width - 1 - idx;
+                const isMSB = idx === 0;
+                const weight = isMSB ? -(1 << power) : (1 << power);
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex flex-col items-center gap-1';
+
+                const btn = document.createElement('button');
+                btn.onclick = () => toggleC2Bit(idx);
+                btn.className = `bit-btn w-12 h-14 sm:w-14 sm:h-16 rounded-xl font-mono text-2xl font-extrabold border-2 flex items-center justify-center shadow-sm ${
+                    bit === 1
+                        ? (isMSB ? 'bg-sign text-white border-sign-dark' : 'bg-data text-white border-data-dark')
+                        : 'bg-slate-50 text-slate-400 border-slate-200 hover:border-slate-300'
+                }`;
+                btn.textContent = bit;
+
+                const weightLabel = document.createElement('span');
+                weightLabel.className = `text-[11px] font-mono font-bold ${isMSB ? 'text-sign' : 'text-slate-500'}`;
+                weightLabel.textContent = isMSB ? weight : `+${weight}`;
+
+                const idxLabel = document.createElement('span');
+                idxLabel.className = 'text-[10px] font-mono text-slate-400';
+                idxLabel.textContent = `b${power}`;
+
+                wrapper.appendChild(idxLabel);
+                wrapper.appendChild(btn);
+                wrapper.appendChild(weightLabel);
+                container.appendChild(wrapper);
+            });
+
+            const unsigned = getC2UnsignedValue();
+            const twos = getC2SignedValue();
+
+            // Signo-Magnitud
+            const magMask = (1 << (c2Width - 1)) - 1;
+            const mag = unsigned & magMask;
+            const smNegative = c2Bits[0] === 1;
+            const smText = smNegative ? (mag === 0 ? '-0' : `-${mag}`) : (mag === 0 ? '+0' : `+${mag}`);
+
+            document.getElementById('c2-val-unsigned').textContent = unsigned;
+            document.getElementById('c2-range-unsigned').textContent = `Rango: [0, ${(1 << c2Width) - 1}]`;
+
+            document.getElementById('c2-val-sm').textContent = smText;
+            const cardSm = document.getElementById('card-sm');
+            const noteSm = document.getElementById('c2-note-sm');
+            if (mag === 0) {
+                cardSm.classList.add('bg-rose-50', 'border-rose-300');
+                noteSm.textContent = '⚠ Doble cero (+0 y -0)';
+                noteSm.className = 'text-[11px] text-rose-600 font-bold mt-1';
+            } else {
+                cardSm.classList.remove('bg-rose-50', 'border-rose-300');
+                noteSm.textContent = 'MSB = signo, resto = mag.';
+                noteSm.className = 'text-[11px] text-slate-500 mt-1 font-mono';
+            }
+
+            document.getElementById('c2-val-twos').textContent = twos;
+            document.getElementById('c2-range-twos').textContent = `Rango: [${-(1 << (c2Width - 1))}, ${(1 << (c2Width - 1)) - 1}]`;
+
+            const decInput = document.getElementById('c2-decimal-input');
+            if (document.activeElement !== decInput) {
+                decInput.value = twos;
+            }
+
+            // Fórmula expandida
+            const terms = [];
+            c2Bits.forEach((b, i) => {
+                const power = c2Width - 1 - i;
+                const weight = i === 0 ? -(1 << power) : (1 << power);
+                if (b === 1) {
+                    terms.push(i === 0 ? `<span class="text-rose-400 font-bold">(${weight})</span>` : `<span class="text-indigo-300">${weight}</span>`);
+                } else {
+                    terms.push(`<span class="text-slate-600">0</span>`);
+                }
+            });
+            document.getElementById('c2-formula-box').innerHTML = `${terms.join(' + ')} = <span class="text-emerald-400 font-bold">${twos}</span>`;
+
+            // Paso a paso opuesto
+            const origBin = c2Bits.join('');
+            const c1Bits = c2Bits.map(b => 1 - b);
+            const c1Bin = c1Bits.join('');
+            const oppUnsigned = ((~unsigned) + 1) & ((1 << c2Width) - 1);
+            const oppBin = oppUnsigned.toString(2).padStart(c2Width, '0');
+            const oppSigned = oppUnsigned >= (1 << (c2Width - 1)) ? oppUnsigned - (1 << c2Width) : oppUnsigned;
+
+            document.getElementById('opp-orig-dec').textContent = twos;
+            document.getElementById('opp-orig-bin').textContent = origBin;
+            document.getElementById('opp-c1-bin').textContent = c1Bin;
+            document.getElementById('opp-res-dec').textContent = oppSigned >= 0 ? `+${oppSigned}` : oppSigned;
+            document.getElementById('opp-c2-bin').textContent = oppBin;
+
+            // Método mecánico (atajo de clase)
+            const mechContainer = document.getElementById('c2-mech-container');
+            const mechNote = document.getElementById('c2-mech-note');
+            if (mechContainer && mechNote) {
+                const lastOneIdx = origBin.lastIndexOf('1');
+                const buildMechRow = (label, binStr) => {
+                    const cells = binStr.split('').map((b, i) => {
+                        const isCopied = lastOneIdx === -1 || i >= lastOneIdx;
+                        const cls = isCopied
+                            ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                            : 'bg-indigo-100 text-indigo-900 border-indigo-300';
+                        const ring = i === lastOneIdx ? ' ring-2 ring-emerald-500 ring-offset-1' : '';
+                        return `<span class="w-7 h-7 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-lg border font-bold ${cls}${ring}">${b}</span>`;
+                    }).join('');
+                    return `<div class="flex items-center justify-between gap-2"><span class="text-[11px] font-sans font-bold text-slate-500 w-24 shrink-0">${label}</span><div class="flex flex-wrap gap-1">${cells}</div></div>`;
+                };
+
+                mechContainer.innerHTML = buildMechRow('Partida (x)', origBin) + buildMechRow('C2(x)', oppBin);
+                if (lastOneIdx === -1) {
+                    mechNote.textContent = 'Caso especial (0): no hay ningún 1, así que todos los bits se copian igual y C2(0) sigue siendo 0.';
+                } else {
+                    const posFromRight = c2Width - 1 - lastOneIdx;
+                    mechNote.textContent = `El primer 1 desde la derecha está en b${posFromRight}: se copian igual ${c2Width - lastOneIdx} bit(s) y se invierten los ${lastOneIdx} bit(s) de la izquierda.`;
+                }
+            }
+
+            // Bloque dinámico: ¿Por qué funciona el complemento? (x + C2(x) = 2^n)
+            const compWidthEl = document.getElementById('comp-base-width');
+            const compExpEl = document.getElementById('comp-base-exp');
+            const compModEl = document.getElementById('comp-base-mod');
+            const compXDecEl = document.getElementById('comp-base-x-dec');
+            const compOppDecEl = document.getElementById('comp-base-opp-dec');
+            const compSumBox = document.getElementById('comp-base-sum-box');
+            const compNoteEl = document.getElementById('comp-base-note');
+            if (compSumBox) {
+                const modVal = 1 << c2Width;
+                compWidthEl.textContent = c2Width;
+                compExpEl.textContent = c2Width;
+                compModEl.textContent = modVal;
+                compXDecEl.textContent = twos >= 0 ? `+${twos}` : `${twos}`;
+                compOppDecEl.textContent = oppSigned >= 0 ? `+${oppSigned}` : `${oppSigned}`;
+
+                if (unsigned === 0) {
+                    compSumBox.innerHTML = `
+                        <div class="text-slate-700">&nbsp;&nbsp;${origBin}</div>
+                        <div class="text-slate-700 border-b border-slate-300 pb-1">+ ${oppBin}</div>
+                        <div class="pt-1 font-bold"><span class="text-emerald-700">${'0'.repeat(c2Width)}</span></div>
+                    `;
+                    compNoteEl.innerHTML = `Para <strong>0</strong> no hay acarreo: <code class="font-mono">0 + 0 = 0</code>.`;
+                } else {
+                    compSumBox.innerHTML = `
+                        <div class="text-slate-700">&nbsp;&nbsp;${origBin}</div>
+                        <div class="text-slate-700 border-b border-slate-300 pb-1">+ ${oppBin}</div>
+                        <div class="pt-1 font-bold">
+                            <span class="inline-block bg-rose-100 text-rose-700 border border-rose-300 px-1 rounded mr-0.5 line-through" title="Bit de acarreo descartado">1</span><span class="text-emerald-700">${'0'.repeat(c2Width)}</span>
+                        </div>
+                    `;
+                    compNoteEl.innerHTML = `Sin signo: <code class="font-mono">${unsigned} + ${oppUnsigned} = ${modVal}</code>. Se descarta el <strong>1</strong> y quedan ${c2Width} ceros.`;
+                }
+            }
+
+            // Renderizar rueda modular de 4 bits
+            renderModularWheel(unsigned & 0xF);
+            document.getElementById('wheel-8bit-note').classList.toggle('hidden', c2Width === 4);
+        }
+
+        /* -------------------- PRÁCTICA INTERACTIVA C2 (4 BITS) -------------------- */
+        let practiceMode = 'bin2dec';
+        let practiceCase = { bin: '1011', dec: -5 };
+        let practiceBitsInput = [0, 0, 0, 0];
+
+        const practicePresets = [
+            { bin: '0101', dec: 5 },
+            { bin: '1011', dec: -5 },
+            { bin: '1101', dec: -3 },
+            { bin: '0011', dec: 3 },
+            { bin: '1000', dec: -8 },
+            { bin: '0111', dec: 7 },
+            { bin: '1110', dec: -2 },
+            { bin: '0000', dec: 0 },
+            { bin: '1111', dec: -1 },
+            { bin: '1001', dec: -7 },
+            { bin: '0110', dec: 6 }
+        ];
+        let practiceIdx = 1;
+
+        function setPracticeMode(mode) {
+            practiceMode = mode;
+            ['bin2dec', 'dec2bin', 'opp'].forEach(m => {
+                const btn = document.getElementById(`pm-${m}`);
+                btn.className = m === mode
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-sm'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
+            });
+            renderPracticeCase();
+        }
+
+        function newPracticeCase() {
+            practiceIdx = (practiceIdx + 1) % practicePresets.length;
+            practiceCase = practicePresets[practiceIdx];
+            practiceBitsInput = [0, 0, 0, 0];
+            renderPracticeCase();
+        }
+
+        function togglePracticeBit(idx) {
+            practiceBitsInput[idx] = practiceBitsInput[idx] === 0 ? 1 : 0;
+            renderPracticeInputArea();
+        }
+
+        function renderPracticeCase() {
+            const promptEl = document.getElementById('practice-prompt');
+            const fbEl = document.getElementById('practice-feedback');
+            fbEl.className = 'bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-600 leading-relaxed min-h-[116px] flex flex-col justify-center';
+            fbEl.innerHTML = 'Escribe o selecciona tu respuesta y pulsa <strong>Comprobar</strong> para ver la explicación paso a paso.';
+
+            if (practiceMode === 'bin2dec') {
+                promptEl.innerHTML = `
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Convierte a decimal (C2)</span>
+                        <p class="text-xs text-slate-500 mt-0.5">Aplica el peso negativo <code class="font-mono font-bold text-rose-600">-8</code> al MSB.</p>
+                    </div>
+                    <div class="font-mono text-3xl font-extrabold tracking-widest bg-slate-900 text-white px-4 py-2 rounded-xl">${practiceCase.bin}</div>
+                `;
+            } else if (practiceMode === 'dec2bin') {
+                const label = practiceCase.dec >= 0 ? `+${practiceCase.dec}` : `${practiceCase.dec}`;
+                promptEl.innerHTML = `
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Convierte a binario de 4 bits (C2)</span>
+                        <p class="text-xs text-slate-500 mt-0.5">${practiceCase.dec >= 0 ? 'Es positivo/cero: usa su binario natural.' : 'Es negativo: aplica C2 al valor positivo.'}</p>
+                    </div>
+                    <div class="font-mono text-3xl font-extrabold bg-slate-900 text-white px-5 py-2 rounded-xl">${label}</div>
+                `;
+            } else {
+                const signTxt = practiceCase.dec > 0 ? 'positivo' : (practiceCase.dec < 0 ? 'negativo' : 'cero');
+                promptEl.innerHTML = `
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Aplica la función opuesto C2(x)</span>
+                        <p class="text-xs text-slate-500 mt-0.5">Entrada actual: <strong>${practiceCase.dec >= 0 ? '+' + practiceCase.dec : practiceCase.dec}</strong> (${signTxt}). Invierte bits y suma 1.</p>
+                    </div>
+                    <div class="font-mono text-3xl font-extrabold tracking-widest bg-slate-900 text-white px-4 py-2 rounded-xl">${practiceCase.bin}</div>
+                `;
+            }
+            renderPracticeInputArea();
+        }
+
+        function renderPracticeInputArea() {
+            const area = document.getElementById('practice-input-area');
+            if (practiceMode === 'bin2dec') {
+                area.innerHTML = `
+                    <label class="text-xs font-bold text-slate-700 flex items-center gap-2">
+                        Tu respuesta decimal:
+                        <input type="number" id="practice-dec-answer" min="-8" max="7" placeholder="ej. -5" class="w-24 font-mono font-bold text-center px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                    </label>
+                `;
+            } else {
+                const weights = ['-8', '+4', '+2', '+1'];
+                area.innerHTML = `<span class="text-xs font-bold text-slate-700 mr-1">Tu respuesta (4 bits):</span>` +
+                    practiceBitsInput.map((b, i) => `
+                        <button onclick="togglePracticeBit(${i})" class="bit-btn flex flex-col items-center justify-center w-12 h-14 rounded-xl border-2 font-mono transition-all ${
+                            b === 1
+                                ? (i === 0 ? 'bg-sign text-white border-sign-dark' : 'bg-data text-white border-data-dark')
+                                : 'bg-slate-50 text-slate-500 border-slate-200 hover:border-slate-400'
+                        }">
+                            <span class="text-xl font-extrabold leading-none">${b}</span>
+                            <span class="text-[9px] mt-1 ${b === 1 ? 'text-white/80' : 'text-slate-400'}">${weights[i]}</span>
+                        </button>
+                    `).join('');
+            }
+        }
+
+        function checkPracticeAnswer() {
+            const fbEl = document.getElementById('practice-feedback');
+            const bin = practiceCase.bin;
+            const dec = practiceCase.dec;
+
+            if (practiceMode === 'bin2dec') {
+                const inp = document.getElementById('practice-dec-answer');
+                const val = parseInt(inp.value, 10);
+                if (isNaN(val)) {
+                    fbEl.className = 'bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-800 leading-relaxed min-h-[116px] flex flex-col justify-center';
+                    fbEl.innerHTML = 'Introduce un número entero entre <strong>-8</strong> y <strong>+7</strong> antes de comprobar.';
+                    return;
+                }
+                const weights = [-8, 4, 2, 1];
+                const breakdown = bin.split('').map((b, i) => b === '1' ? (i === 0 ? '<strong class="text-rose-600">(-8)</strong>' : weights[i]) : '0').join(' + ');
+                const ok = val === dec;
+                fbEl.className = ok
+                    ? 'bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs text-emerald-900 leading-relaxed min-h-[116px] flex flex-col justify-center gap-1'
+                    : 'bg-rose-50 border border-rose-200 rounded-xl p-4 text-xs text-rose-900 leading-relaxed min-h-[116px] flex flex-col justify-center gap-1';
+                fbEl.innerHTML = `
+                    <div class="font-bold">${ok ? '✓ ¡Correcto!' : `✗ Casi: el valor correcto es ${dec}`}</div>
+                    <div class="font-mono mt-1">${bin} → ${breakdown} = <strong>${dec}</strong></div>
+                `;
+            } else if (practiceMode === 'dec2bin') {
+                const userBin = practiceBitsInput.join('');
+                const ok = userBin === bin;
+                const posBin = Math.abs(dec).toString(2).padStart(4, '0');
+                const c1Bin = posBin.split('').map(b => b === '0' ? '1' : '0').join('');
+                const explanation = dec >= 0
+                    ? `Como <strong>${dec}</strong> es positivo/cero, se escribe directamente en binario natural: <code class="font-mono font-bold">${bin}</code>.`
+                    : `Como <strong>${dec}</strong> es negativo, partimos de <code class="font-mono font-bold">+${Math.abs(dec)} = ${posBin}</code>, invertimos bits (<code class="font-mono">${c1Bin}</code>) y sumamos 1 → <code class="font-mono font-bold">${bin}</code>.`;
+                fbEl.className = ok
+                    ? 'bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs text-emerald-900 leading-relaxed min-h-[116px] flex flex-col justify-center gap-1'
+                    : 'bg-rose-50 border border-rose-200 rounded-xl p-4 text-xs text-rose-900 leading-relaxed min-h-[116px] flex flex-col justify-center gap-1';
+                fbEl.innerHTML = `
+                    <div class="font-bold">${ok ? '✓ ¡Correcto!' : `✗ Tu respuesta: ${userBin} · Correcta: ${bin}`}</div>
+                    <div class="mt-1">${explanation}</div>
+                `;
+            } else {
+                const userBin = practiceBitsInput.join('');
+                const origUnsigned = parseInt(bin, 2);
+                const c1Bin = bin.split('').map(b => b === '0' ? '1' : '0').join('');
+                const expectedUnsigned = ((~origUnsigned) + 1) & 0xF;
+                const expectedBin = expectedUnsigned.toString(2).padStart(4, '0');
+                const expectedSigned = expectedUnsigned >= 8 ? expectedUnsigned - 16 : expectedUnsigned;
+                const ok = userBin === expectedBin;
+                const extraNote = dec === -8 ? ' (En -8 hay <em>overflow</em>: su opuesto +8 no cabe en 4 bits, así que C2(-8) = -8).' : '';
+                fbEl.className = ok
+                    ? 'bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs text-emerald-900 leading-relaxed min-h-[116px] flex flex-col justify-center gap-1'
+                    : 'bg-rose-50 border border-rose-200 rounded-xl p-4 text-xs text-rose-900 leading-relaxed min-h-[116px] flex flex-col justify-center gap-1';
+                fbEl.innerHTML = `
+                    <div class="font-bold">${ok ? '✓ ¡Correcto!' : `✗ Tu respuesta: ${userBin} · Correcta: ${expectedBin}`}</div>
+                    <div class="mt-1">Invertir <code class="font-mono font-bold">${bin}</code> → <code class="font-mono">${c1Bin}</code>; sumar 1 → <code class="font-mono font-bold">${expectedBin}</code> (decimal <strong>${expectedSigned}</strong>).${extraNote}</div>
+                `;
+            }
+        }
+
+        function renderModularWheel(activeUnsigned4) {
+            const container = document.getElementById('modular-wheel-container');
+            const size = 340;
+            const cx = size / 2;
+            const cy = size / 2;
+            const rOuter = 138;
+            const rInner = 98;
+
+            let svg = `<svg viewBox="0 0 ${size} ${size}" class="w-full h-full select-none">`;
+            // Círculo base
+            svg += `<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2" />`;
+            svg += `<circle cx="${cx}" cy="${cy}" r="${rInner}" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />`;
+
+            // Línea de overflow entre +7 (0111) y -8 (1000)
+            svg += `<line x1="${cx}" y1="${cy + rInner - 8}" x2="${cx}" y2="${cy + rOuter + 12}" stroke="#E11D48" stroke-width="3" stroke-dasharray="4 3" />`;
+            svg += `<text x="${cx}" y="${cy + rOuter + 24}" text-anchor="middle" fill="#E11D48" font-size="10" font-weight="800" font-family="Inter, sans-serif">OVERFLOW (+7 ↔ -8)</text>`;
+            svg += `<text x="${cx - 46}" y="${cy + rOuter + 35}" text-anchor="middle" fill="#047857" font-size="8.5" font-weight="700" font-family="Inter, sans-serif">-8-1 → -9 ✗ (+7)</text>`;
+            svg += `<text x="${cx + 46}" y="${cy + rOuter + 35}" text-anchor="middle" fill="#BE123C" font-size="8.5" font-weight="700" font-family="Inter, sans-serif">+7+1 → +8 ✗ (-8)</text>`;
+
+            for (let i = 0; i < 16; i++) {
+                // 0 en la parte superior (-90 grados)
+                const angle = (i / 16) * Math.PI * 2 - Math.PI / 2;
+                const x = cx + Math.cos(angle) * ((rOuter + rInner) / 2);
+                const y = cy + Math.sin(angle) * ((rOuter + rInner) / 2);
+
+                const signed = i >= 8 ? i - 16 : i;
+                const bin = i.toString(2).padStart(4, '0');
+                const isActive = i === activeUnsigned4;
+
+                const fill = isActive ? '#4F46E5' : (signed < 0 ? '#FFF1F2' : '#ECFDF5');
+                const stroke = isActive ? '#3730A3' : (signed < 0 ? '#FECDD3' : '#A7F3D0');
+                const textColor = isActive ? '#FFFFFF' : (signed < 0 ? '#BE123C' : '#047857');
+
+                svg += `<g style="cursor:pointer" onclick="hideOverflowAlert(); setC2FromSigned(${signed})">`;
+                svg += `<circle cx="${x}" cy="${y}" r="18" fill="${fill}" stroke="${stroke}" stroke-width="2" />`;
+                svg += `<text x="${x}" y="${y + 4}" text-anchor="middle" fill="${textColor}" font-size="12" font-weight="800" font-family="JetBrains Mono, monospace">${signed >= 0 ? '+' + signed : signed}</text>`;
+
+                // Etiqueta binaria exterior
+                const bx = cx + Math.cos(angle) * (rOuter + 16);
+                const by = cy + Math.sin(angle) * (rOuter + 16);
+                svg += `<text x="${bx}" y="${by + 3}" text-anchor="middle" fill="${isActive ? '#4F46E5' : '#64748B'}" font-size="9" font-weight="${isActive ? '800' : '500'}" font-family="JetBrains Mono, monospace">${bin}</text>`;
+                svg += `</g>`;
+            }
+
+            // Centro informativo
+            const activeSigned = activeUnsigned4 >= 8 ? activeUnsigned4 - 16 : activeUnsigned4;
+            svg += `<text x="${cx}" y="${cy - 16}" text-anchor="middle" fill="#64748B" font-size="10" font-weight="700" font-family="Inter, sans-serif">Rango C2: -8 a +7</text>`;
+            svg += `<text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="#0F172A" font-size="30" font-weight="800" font-family="JetBrains Mono, monospace">${activeSigned}</text>`;
+            svg += `<text x="${cx}" y="${cy + 30}" text-anchor="middle" fill="#4F46E5" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">${activeUnsigned4.toString(2).padStart(4, '0')}</text>`;
+            svg += `</svg>`;
+
+            container.innerHTML = svg;
+        }
+
+        /* -------------------- MÓDULO 2: IEEE 754 (32 BITS) -------------------- */
+        const f32Buffer = new ArrayBuffer(4);
+        const f32View = new DataView(f32Buffer);
+        let ieeeBits = new Array(32).fill(0);
+        let ieeeInputTarget = -13.25;
+
+        function floatToBits(num) {
+            f32View.setFloat32(0, num, false); // Big-endian
+            const uint = f32View.getUint32(0, false);
+            const arr = [];
+            for (let i = 31; i >= 0; i--) {
+                arr.push((uint >>> i) & 1);
+            }
+            return arr;
+        }
+
+        function bitsToFloat(bits) {
+            let uint = 0;
+            for (let i = 0; i < 32; i++) {
+                uint = (uint << 1) | bits[i];
+            }
+            f32View.setUint32(0, uint >>> 0, false);
+            return f32View.getFloat32(0, false);
+        }
+
+        function bitsToHex(bits) {
+            let uint = 0;
+            for (let i = 0; i < 32; i++) {
+                uint = (uint << 1) | bits[i];
+            }
+            return '0x' + (uint >>> 0).toString(16).toUpperCase().padStart(8, '0');
+        }
+
+        function setIEEEPreset(preset) {
+            document.getElementById('ieee-input').value = preset;
+            applyIEEEInput();
+        }
+
+        function applyIEEEInput() {
+            const raw = document.getElementById('ieee-input').value.trim();
+            let val;
+            if (raw === '0.1+0.2' || raw === '0.1 + 0.2') {
+                val = 0.1 + 0.2;
+                ieeeInputTarget = 0.3;
+            } else if (raw === 'NaN') {
+                val = NaN;
+                ieeeInputTarget = NaN;
+            } else if (raw === 'Infinity' || raw === '+Inf') {
+                val = Infinity;
+                ieeeInputTarget = Infinity;
+            } else if (raw === '-Infinity' || raw === '-Inf') {
+                val = -Infinity;
+                ieeeInputTarget = -Infinity;
+            } else {
+                val = Number(raw);
+                ieeeInputTarget = val;
+            }
+
+            ieeeBits = floatToBits(val);
+            renderIEEE();
+        }
+
+        function toggleIEEEBit(index) {
+            ieeeBits[index] = ieeeBits[index] === 0 ? 1 : 0;
+            const newFloat = bitsToFloat(ieeeBits);
+            const inputEl = document.getElementById('ieee-input');
+            if (isNaN(newFloat)) {
+                inputEl.value = 'NaN';
+                ieeeInputTarget = NaN;
+            } else if (!isFinite(newFloat)) {
+                inputEl.value = newFloat > 0 ? '+Infinity' : '-Infinity';
+                ieeeInputTarget = newFloat;
+            } else {
+                const formatted = Object.is(newFloat, -0)
+                    ? '-0'
+                    : newFloat.toPrecision(12).replace(/\.?0+$/, '');
+                inputEl.value = formatted;
+                ieeeInputTarget = newFloat;
+            }
+            renderIEEE();
+        }
+
+        function renderIEEE() {
+            const container = document.getElementById('ieee-bits-container');
+            container.innerHTML = '';
+
+            // 3 grupos: Signo (0), Exponente (1-8), Mantisa (9-31)
+            const groups = [
+                { name: 'Signo (1)', start: 0, end: 0, color: 'sign', bgActive: 'bg-sign text-white border-sign-dark' },
+                { name: 'Exponente (8)', start: 1, end: 8, color: 'exp', bgActive: 'bg-exp text-white border-exp-dark' },
+                { name: 'Mantisa (23)', start: 9, end: 31, color: 'mant', bgActive: 'bg-mant text-white border-mant-dark' }
+            ];
+
+            groups.forEach(g => {
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'flex flex-col gap-1.5';
+
+                const header = document.createElement('div');
+                header.className = `text-[10px] font-bold uppercase tracking-wider text-${g.color}`;
+                header.textContent = g.name;
+                groupDiv.appendChild(header);
+
+                const row = document.createElement('div');
+                row.className = 'flex gap-1';
+
+                for (let i = g.start; i <= g.end; i++) {
+                    const bit = ieeeBits[i];
+                    const btn = document.createElement('button');
+                    btn.onclick = () => toggleIEEEBit(i);
+                    btn.className = `bit-btn w-6 h-10 sm:w-7 sm:h-11 rounded-md font-mono text-sm font-bold border flex items-center justify-center ${
+                        bit === 1 ? g.bgActive : 'bg-slate-50 text-slate-400 border-slate-200 hover:border-slate-300'
+                    }`;
+                    btn.textContent = bit;
+                    btn.title = `Bit ${31 - i}`;
+                    row.appendChild(btn);
+                }
+
+                groupDiv.appendChild(row);
+                container.appendChild(groupDiv);
+            });
+
+            // Desglose matemático
+            const s = ieeeBits[0];
+            const expBits = ieeeBits.slice(1, 9);
+            const mantBits = ieeeBits.slice(9, 32);
+
+            let expVal = 0;
+            for (let i = 0; i < 8; i++) expVal = (expVal << 1) | expBits[i];
+
+            let mantFrac = 0;
+            for (let i = 0; i < 23; i++) {
+                if (mantBits[i] === 1) mantFrac += Math.pow(2, -(i + 1));
+            }
+
+            const floatVal = bitsToFloat(ieeeBits);
+
+            document.getElementById('ieee-sign-detail').textContent = `${s} → (${s === 0 ? '+' : '-'})`;
+            document.getElementById('ieee-sign-calc').textContent = `(-1)^${s} = ${s === 0 ? '+1' : '-1'}`;
+
+            const badge = document.getElementById('ieee-type-badge');
+            const reconstructed = document.getElementById('ieee-reconstructed');
+
+            if (expVal === 255) {
+                document.getElementById('ieee-exp-detail').textContent = `255 (Especial)`;
+                document.getElementById('ieee-exp-calc').textContent = `Todos los bits a 1`;
+                if (mantFrac === 0) {
+                    badge.textContent = 'Infinito';
+                    badge.className = 'inline-block ml-2 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30';
+                    document.getElementById('ieee-mant-detail').textContent = '0';
+                    document.getElementById('ieee-mant-calc').textContent = 'Mantisa cero';
+                    reconstructed.textContent = s === 0 ? '+Infinity' : '-Infinity';
+                } else {
+                    badge.textContent = 'NaN (Not a Number)';
+                    badge.className = 'inline-block ml-2 px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30';
+                    document.getElementById('ieee-mant-detail').textContent = '≠ 0';
+                    document.getElementById('ieee-mant-calc').textContent = 'Resultado indefinido';
+                    reconstructed.textContent = 'NaN';
+                }
+            } else if (expVal === 0) {
+                document.getElementById('ieee-exp-detail').textContent = `0 → -126 (Subnormal)`;
+                document.getElementById('ieee-exp-calc').textContent = `Factor: 2^-126`;
+                if (mantFrac === 0) {
+                    badge.textContent = s === 0 ? 'Cero Positivo (+0)' : 'Cero Negativo (-0)';
+                    badge.className = 'inline-block ml-2 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-500/20 text-slate-300 border border-slate-500/30';
+                    document.getElementById('ieee-mant-detail').textContent = '0.0';
+                    document.getElementById('ieee-mant-calc').textContent = 'Sin bit implícito';
+                    reconstructed.textContent = s === 0 ? '+0.0' : '-0.0';
+                } else {
+                    badge.textContent = 'Número Desnormalizado';
+                    badge.className = 'inline-block ml-2 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                    document.getElementById('ieee-mant-detail').textContent = mantFrac.toFixed(6);
+                    document.getElementById('ieee-mant-calc').textContent = '0 + fracción (sin bit implícito)';
+                    reconstructed.textContent = `(${s === 0 ? '+1' : '-1'}) × ${mantFrac.toPrecision(6)} × 2⁻¹²⁶`;
+                }
+            } else {
+                const realExp = expVal - 127;
+                const fullMant = 1 + mantFrac;
+                badge.textContent = 'Número Normalizado';
+                badge.className = 'inline-block ml-2 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                document.getElementById('ieee-exp-detail').textContent = `${expVal} - 127 = ${realExp}`;
+                document.getElementById('ieee-exp-calc').textContent = `Factor: 2^${realExp} = ${Math.pow(2, realExp).toPrecision(5)}`;
+                document.getElementById('ieee-mant-detail').textContent = fullMant.toPrecision(7);
+                document.getElementById('ieee-mant-calc').textContent = `1 + ${mantFrac.toPrecision(5)} (bit implícito)`;
+                reconstructed.textContent = `(${s === 0 ? '+1' : '-1'}) × ${fullMant.toPrecision(7)} × 2^${realExp} = ${floatVal}`;
+            }
+
+            // Mostrar valor almacenado y error
+            const exactStoredEl = document.getElementById('ieee-exact-stored');
+            const errorEl = document.getElementById('ieee-error');
+            if (isNaN(floatVal)) {
+                exactStoredEl.textContent = 'NaN';
+                errorEl.textContent = 'N/A';
+            } else if (!isFinite(floatVal)) {
+                exactStoredEl.textContent = floatVal > 0 ? '+Infinity' : '-Infinity';
+                errorEl.textContent = 'N/A';
+            } else {
+                exactStoredEl.textContent = floatVal.toPrecision(12).replace(/\.?0+$/, '');
+                if (ieeeInputTarget !== null && isFinite(ieeeInputTarget)) {
+                    const err = Math.abs(ieeeInputTarget - floatVal);
+                    errorEl.textContent = err === 0 ? '0 (Exacto)' : err.toExponential(4);
+                    errorEl.className = err === 0 ? 'text-emerald-400 font-bold text-right' : 'text-amber-400 font-bold text-right';
+                } else {
+                    errorEl.textContent = '— (Bit editado)';
+                    errorEl.className = 'text-slate-400 font-bold text-right';
+                }
+            }
+        }
+
+        /* -------------------- MÓDULO 3: ASCII -------------------- */
+        const asciiControlNames = {
+            0:'NUL', 1:'SOH', 2:'STX', 3:'ETX', 4:'EOT', 5:'ENQ', 6:'ACK', 7:'BEL',
+            8:'BS',  9:'TAB', 10:'LF', 11:'VT', 12:'FF', 13:'CR', 14:'SO', 15:'SI',
+            16:'DLE',17:'DC1',18:'DC2',19:'DC3',20:'DC4',21:'NAK',22:'SYN',23:'ETB',
+            24:'CAN',25:'EM', 26:'SUB',27:'ESC',28:'FS', 29:'GS', 30:'RS', 31:'US',
+            32:'ESP',127:'DEL'
+        };
+
+        let selectedASCIICode = 65; // 'A'
+        let currentASCIIFilter = 'all';
+
+        function getASCIICategory(code) {
+            if (code < 32 || code === 127) return { id: 'control', label: 'Control', cls: 'bg-rose-100 text-rose-800' };
+            if (code >= 48 && code <= 57) return { id: 'num', label: 'Número', cls: 'bg-blue-100 text-blue-800' };
+            if (code >= 65 && code <= 90) return { id: 'upper', label: 'Mayúscula', cls: 'bg-emerald-100 text-emerald-800' };
+            if (code >= 97 && code <= 122) return { id: 'lower', label: 'Minúscula', cls: 'bg-indigo-100 text-indigo-800' };
+            return { id: 'sym', label: 'Símbolo', cls: 'bg-amber-100 text-amber-800' };
+        }
+
+        function formatASCIISymbol(code) {
+            if (asciiControlNames[code]) return asciiControlNames[code];
+            return String.fromCharCode(code);
+        }
+
+        function renderASCIICards() {
+            const text = document.getElementById('ascii-text-input').value;
+            const container = document.getElementById('ascii-cards-container');
+            container.innerHTML = '';
+
+            if (!text.length) {
+                container.innerHTML = `<span class="text-sm text-slate-400 italic">Escribe algo arriba para ver su codificación...</span>`;
+                return;
+            }
+
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                const code = text.charCodeAt(i);
+                const isStdASCII = code < 128;
+                const bin = code.toString(2).padStart(8, '0');
+
+                const card = document.createElement('button');
+                card.onclick = () => { if (isStdASCII) selectASCIICode(code); };
+                card.className = `flex flex-col items-center p-3 rounded-xl border transition-all text-center ${
+                    isStdASCII ? 'bg-slate-50 border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/30 cursor-pointer' : 'bg-rose-50 border-rose-200'
+                }`;
+
+                // Resaltar bit 5 (peso 32) -> índice 2 en string de 8 bits
+                const binHighlighted = isStdASCII
+                    ? `<span class="text-slate-400">${bin.slice(0,2)}</span><span class="bg-amber-200 text-amber-900 font-bold px-0.5 rounded">${bin[2]}</span><span class="text-slate-700">${bin.slice(3)}</span>`
+                    : `<span class="text-rose-600 text-[10px]">UTF-8</span>`;
+
+                card.innerHTML = `
+                    <span class="text-2xl font-mono font-extrabold text-slate-900 mb-1">${ch === ' ' ? '␣' : ch}</span>
+                    <span class="text-[11px] font-mono text-slate-500">Dec: <strong class="text-slate-800">${code}</strong></span>
+                    <span class="text-[11px] font-mono text-slate-500">Hex: <strong class="text-slate-800">0x${code.toString(16).toUpperCase()}</strong></span>
+                    <span class="text-[11px] font-mono mt-1.5 bg-white px-1.5 py-0.5 rounded border border-slate-200">${binHighlighted}</span>
+                `;
+                container.appendChild(card);
+            }
+        }
+
+        function selectASCIICode(code) {
+            selectedASCIICode = code & 0x7F; // mantener en 7 bits
+            renderASCIIInspector();
+            renderASCIITable();
+        }
+
+        function toggleASCIIBit(bitIndexFromMSB) {
+            const mask = 1 << (7 - bitIndexFromMSB);
+            selectedASCIICode = (selectedASCIICode ^ mask) & 0x7F;
+            renderASCIIInspector();
+            renderASCIITable();
+        }
+
+        function renderASCIIInspector() {
+            const code = selectedASCIICode;
+            const cat = getASCIICategory(code);
+            const sym = formatASCIISymbol(code);
+            const bin = code.toString(2).padStart(8, '0');
+
+            document.getElementById('ascii-insp-char').textContent = sym;
+            document.getElementById('ascii-insp-name').textContent = code < 32 || code === 127 ? `Control (${sym})` : code === 32 ? 'Espacio' : `Carácter '${sym}'`;
+            const catEl = document.getElementById('ascii-insp-cat');
+            catEl.textContent = cat.label;
+            catEl.className = `inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${cat.cls}`;
+
+            document.getElementById('ascii-insp-dec').textContent = code;
+            document.getElementById('ascii-insp-hex').textContent = '0x' + code.toString(16).toUpperCase().padStart(2, '0');
+            document.getElementById('ascii-insp-oct').textContent = code.toString(8).padStart(3, '0');
+
+            const bitsContainer = document.getElementById('ascii-insp-bits');
+            bitsContainer.innerHTML = '';
+            for (let i = 0; i < 8; i++) {
+                const bit = bin[i];
+                const isBit5 = i === 2; // peso 32
+                const isMSB = i === 0;
+                const weight = 1 << (7 - i);
+
+                const col = document.createElement('div');
+                col.className = 'flex flex-col items-center gap-0.5';
+
+                const btn = document.createElement('button');
+                btn.disabled = isMSB;
+                btn.onclick = () => toggleASCIIBit(i);
+                btn.className = `w-full h-9 rounded-md font-mono text-sm font-bold border transition-all ${
+                    isMSB ? 'bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed' :
+                    isBit5 ? (bit === '1' ? 'bg-amber-500 text-white border-amber-600' : 'bg-amber-50 text-amber-800 border-amber-300') :
+                    (bit === '1' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-500 border-slate-200 hover:border-slate-400')
+                }`;
+                btn.textContent = bit;
+
+                const lbl = document.createElement('span');
+                lbl.className = `text-[9px] font-mono ${isBit5 ? 'font-bold text-amber-700' : 'text-slate-400'}`;
+                lbl.textContent = weight;
+
+                col.appendChild(btn);
+                col.appendChild(lbl);
+                bitsContainer.appendChild(col);
+            }
+        }
+
+        function filterASCII(filter) {
+            currentASCIIFilter = filter;
+            document.querySelectorAll('.ascii-filter').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.className = 'ascii-filter px-2.5 py-1.5 rounded-lg bg-slate-900 text-white';
+                } else {
+                    btn.className = 'ascii-filter px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200';
+                }
+            });
+            renderASCIITable();
+        }
+
+        function renderASCIITable() {
+            const grid = document.getElementById('ascii-table-grid');
+            grid.innerHTML = '';
+
+            for (let code = 0; code < 128; code++) {
+                const cat = getASCIICategory(code);
+                if (currentASCIIFilter !== 'all' && cat.id !== currentASCIIFilter) continue;
+
+                const isSelected = code === selectedASCIICode;
+                const sym = formatASCIISymbol(code);
+
+                const cell = document.createElement('button');
+                cell.onclick = () => selectASCIICode(code);
+                cell.className = `flex flex-col items-center justify-center p-2 rounded-xl border font-mono transition-all ${
+                    isSelected
+                        ? 'bg-slate-900 text-white border-slate-900 shadow-md scale-105'
+                        : 'bg-slate-50 hover:bg-white border-slate-200 hover:border-slate-400 text-slate-800'
+                }`;
+                cell.innerHTML = `
+                    <span class="text-sm font-bold ${code < 32 || code === 127 ? 'text-[10px]' : ''}">${sym}</span>
+                    <span class="text-[10px] ${isSelected ? 'text-slate-300' : 'text-slate-400'}">${code}</span>
+                `;
+                grid.appendChild(cell);
+            }
+        }
+
+        document.getElementById('ascii-text-input').addEventListener('input', renderASCIICards);
+
+        /* -------------------- INICIALIZACIÓN -------------------- */
+        window.onload = function() {
+            switchTab('intro');
+            renderC2();
+            renderPracticeCase();
+            applyIEEEInput();
+            renderASCIICards();
+            renderASCIIInspector();
+            renderASCIITable();
+        };
+    </script>
+</body>
+</html>
